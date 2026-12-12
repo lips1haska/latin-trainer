@@ -29,6 +29,22 @@ const thirdDeclensionCuts = {
 };
 
 const phrases = {
+  "medulla oblongāta": ["medulla, ae f", "medullae oblongātae"],
+  "medulla ossis": ["medulla, ae f", "medullae ossis"],
+  "medulla spinalis": ["medulla, ae f", "medullae spinalis"],
+  "dura cranialis": ["dura, ae f", "durae cranialis"],
+  "dura spinalis": ["dura, ae f", "durae spinalis"],
+  "pia cranialis": ["pia, ae f", "piae cranialis"],
+  "pia spinalis": ["pia, ae f", "piae spinalis"],
+  "arachnoidea cranialis": ["arachnoidea, ae f", "arachnoideae cranialis"],
+  "arachnoidea spinalis": ["arachnoidea, ae f", "arachnoideae spinalis"],
+  "bulbus ocŭli": ["bulbus, i m", "bulbi ocŭli"],
+  "os ilium": ["os, ossis n", "ossis ilium"],
+  "intestinum crassum": ["intestīnum, i n", "intestīni crassi"],
+  "intestinum tenue": ["intestīnum, i n", "intestīni tenuis"],
+  "vesica biliaris": ["vesīca, ae f", "vesīcae biliaris"],
+  "vesica urinaria": ["vesīca, ae f", "vesīcae urinariae"],
+  "ductus biliaris": ["ductus, us m", "ductūs biliaris"],
   "planum coronale": ["planum, i n", "plani coronalis"],
   "planum frontale": ["planum, i n", "plani frontalis"],
   "planum sagittale": ["planum, i n", "plani sagittalis"],
@@ -75,6 +91,11 @@ function describeLatin(term) {
   const [word, ending, neuter] = term.split(", ");
   if (!ending) return { part: "Союз", gender: "—", declension: "Не склоняется", stem: "—", genitive: "—" };
 
+  if (term === "fauces, ium f") {
+    return { part: "Существительное", gender: genderNames.f, declension: "III",
+      stem: "fauc", genitive: "faucium", pluralOnly: true };
+  }
+
   const noun = ending.match(/^(\S+) ([mfn])$/);
   if (noun) {
     const [, suffix, gender] = noun;
@@ -100,7 +121,7 @@ function describeLatin(term) {
     : comparative ? "Прилагательное в сравнительной степени" : "Прилагательное";
   const gender = "Мужской, женский и средний (m, f, n)";
   if (neuter) {
-    const practicalStem = ending === "a" ? word.slice(0, -2) : {
+    const practicalStem = word === "lacer" ? "lacer" : ending === "a" ? word.slice(0, -2) : {
       asper: "aspĕr", liber: "libĕr", dexter: "dextr", sinister: "sinistr",
       niger: "nigr", ruber: "rubr", sacer: "sacr"
     }[word];
@@ -130,10 +151,11 @@ function showWordAnalysis(term) {
   content.append(title);
   const list = document.createElement("dl");
   const rows = [["Часть речи", data.part]];
+  if (data.pluralOnly) rows.push(["Число", "Только множественное"]);
   if (data.head) rows.push(["Главное слово", data.head]);
   rows.push(["Род", data.gender], ["Склонение", data.declension],
     [data.head ? "Основа главного слова" : "Основа", data.stem === "—" ? "—" : data.stem + "-"],
-    ["Родительный падеж (ед. ч.)", data.genitive]);
+    [data.pluralOnly ? "Родительный падеж (мн. ч.)" : "Родительный падеж (ед. ч.)", data.genitive]);
   for (const [label, value] of rows) {
     const name = document.createElement("dt");
     const entry = document.createElement("dd");
