@@ -217,8 +217,7 @@ function finish(correct, answer) {
 
 deck.add(new Option("Все минимумы", "all"));
 vocabulary.forEach((cards, i) => {
-  const title = i < roman.length ? "Минимум " + roman[i]
-    : "Стоматология · ЛМ " + (i === 11 ? "X" : "XI");
+  const title = "Минимум " + roman[i];
   deck.add(new Option(title + " · " + cards.length, i));
 });
 deck.value = "7";
