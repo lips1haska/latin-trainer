@@ -20,9 +20,11 @@ article{padding:clamp(16px,4vw,34px);min-height:300px;box-shadow:0 15px 44px #00
 .dictionary-picker{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px}
 .colloquium-button{text-align:left;line-height:1.2;border:1px solid var(--edge);border-radius:12px;background:#15202a;padding:12px;color:var(--ink);text-decoration:none}.colloquium-button:hover{border-color:var(--mint)}
 .colloquium-button small{display:block;margin-top:4px;color:var(--muted);font-size:.72rem}
+.section-nav{margin:0 0 14px}.section-nav a{display:inline-block}
 </style>
 <main>
 <header><div class="eyebrow">Медицинская латынь</div><h1>Тренажёр слов</h1><p>Запоминай перевод, словарную форму и род существительных.</p></header>
+<p class="section-nav"><a href="?aphorisms" class="colloquium-button">Афоризмы</a></p>
 <div class="filters">
 <div class="dictionary-picker">
   <label>Словарь<select id="deck"></select></label>
@@ -42,5 +44,5 @@ article{padding:clamp(16px,4vw,34px);min-height:300px;box-shadow:0 15px 44px #00
 </details>
 <footer id="storage">Прогресс сохраняется в этом браузере. Долготу гласных при вводе можно опускать.</footer>
 </main>
-<script src="words.js?v=lm-x-xi"></script><script src="morphology.js?v=lm-x-xi"></script><script src="trainer.js?v=lm-x-xi"></script>
+<script src="words.js?v=aphorisms"></script><script src="morphology.js?v=lm-x-xi"></script><script src="trainer.js?v=aphorisms"></script>
 </html>
