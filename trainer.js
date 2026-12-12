@@ -43,7 +43,7 @@ function button(label, callback, parent = actions, style = "") {
 }
 
 function start(focus = true) {
-  pool = deck.value === "all" ? all : vocabulary[Number(deck.value)];
+  pool = deck.value === "aphorisms" ? aphorisms : deck.value === "all" ? all : vocabulary[Number(deck.value)];
   const candidates = mode.value === "review" ? pool.filter(card => history(card).missed) : pool;
   queue = shuffle(candidates).sort((a, b) => Number(history(b).missed) - Number(history(a).missed)
     || history(a).score - history(b).score);
@@ -66,7 +66,7 @@ function distractors(card) {
   } else {
     const sameMeaning = candidate => candidate[1].split(",").some(part =>
       ru.split(",").some(meaning => norm(meaning) === norm(part)));
-    const candidates = shuffle(pool).concat(shuffle(all));
+    const candidates = shuffle(pool).concat(deck.value === "aphorisms" ? [] : shuffle(all));
     for (const candidate of candidates) {
       if (candidate[0] !== term && !sameMeaning(candidate) && !alternatives.includes(candidate[0])) {
         alternatives.push(candidate[0]);
@@ -79,7 +79,8 @@ function distractors(card) {
 
 function next(focus = true) {
   current = queue.shift();
-  showWordAnalysis(current?.[0]);
+  const isAphorism = deck.value === "aphorisms";
+  showWordAnalysis(isAphorism ? undefined : current?.[0]);
   resolved = false;
   question.replaceChildren();
   actions.replaceChildren();
@@ -101,7 +102,8 @@ function next(focus = true) {
   turn++;
   const [la, ru] = current;
   $("kind").textContent = "Вопрос " + turn + " · " + ({
-    choice:"Выбери словарную форму", write:"Введи словарную форму",
+    choice: isAphorism ? "Выбери латинскую фразу" : "Выбери словарную форму",
+    write: isAphorism ? "Введи латинскую фразу" : "Введи словарную форму",
     translate:"Введи перевод", flash:"Вспомни перевод"
   })[type];
   $("prompt").textContent = type === "translate" || type === "flash" ? la : ru;
@@ -135,8 +137,11 @@ function next(focus = true) {
   } else {
     const form = document.createElement("form");
     const input = document.createElement("input");
-    input.setAttribute("aria-label", type === "write" ? "Словарная форма" : "Русский перевод");
-    input.placeholder = type === "write" ? "Например, bifurcatio, ōnis f" : "Напиши перевод";
+    const latinLabel = isAphorism ? "Латинская фраза" : "Словарная форма";
+    input.setAttribute("aria-label", type === "write" ? latinLabel : "Русский перевод");
+    input.placeholder = type === "write"
+      ? (isAphorism ? "Напиши фразу по-латыни" : "Например, bifurcatio, ōnis f")
+      : "Напиши перевод";
     input.autocomplete = "off";
     input.spellcheck = false;
     if (type === "write") {
@@ -153,8 +158,12 @@ function next(focus = true) {
       event.preventDefault();
       if (resolved || !input.value.trim()) return;
       const entered = norm(input.value);
-      const alternatives = type === "translate" ? ru.split(/[,;]/).concat(ru) : [la];
-      const correct = alternatives.some(value => entered === norm(value)) ||
+      const alternatives = type !== "translate" ? [la] : isAphorism
+        ? ru.split(";").flatMap(text => [text.replace(/\([^)]*\)/g, ""), text.replace(/[()]/g, "")]).concat(ru)
+        : ru.split(/[,;]/).concat(ru);
+      const compare = isAphorism && type === "translate"
+        ? value => norm(value.replace(/ё/gi, "е")) : norm;
+      const correct = alternatives.some(value => compare(input.value) === compare(value)) ||
         (type === "write" && acceptedGenitive(la, entered));
       input.disabled = check.disabled = true;
       finish(correct, input.value);
@@ -220,7 +229,11 @@ vocabulary.forEach((cards, i) => {
   const title = "Минимум " + roman[i];
   deck.add(new Option(title + " · " + cards.length, i));
 });
-deck.value = "7";
+const aphorismsOption = document.createElement("optgroup");
+aphorismsOption.label = "Фразы";
+aphorismsOption.append(new Option("Афоризмы · " + aphorisms.length, "aphorisms"));
+deck.append(aphorismsOption);
+deck.value = new URLSearchParams(location.search).has("aphorisms") ? "aphorisms" : "7";
 deck.addEventListener("change", () => start());
 mode.addEventListener("change", () => start());
 document.addEventListener("keydown", event => {
