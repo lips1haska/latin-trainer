@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id);
-const roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
+const roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
 const all = [...new Map(vocabulary.flat().map(card => [card[0], card])).values()];
 const key = "latin-trainer-progress-v1";
 const norm = value => value.toLowerCase().normalize("NFD")
@@ -216,7 +216,11 @@ function finish(correct, answer) {
 }
 
 deck.add(new Option("Все минимумы", "all"));
-roman.forEach((label, i) => deck.add(new Option("Минимум " + label + " · " + vocabulary[i].length, i)));
+vocabulary.forEach((cards, i) => {
+  const title = i < roman.length ? "Минимум " + roman[i]
+    : "Стоматология · ЛМ " + (i === 11 ? "X" : "XI");
+  deck.add(new Option(title + " · " + cards.length, i));
+});
 deck.value = "7";
 deck.addEventListener("change", () => start());
 mode.addEventListener("change", () => start());
