@@ -43,7 +43,9 @@ function button(label, callback, parent = actions, style = "") {
 }
 
 function start(focus = true) {
-  pool = deck.value === "aphorisms" ? aphorisms : deck.value === "all" ? all : vocabulary[Number(deck.value)];
+  if (deck.value === "colloquium2") pool = colloquium2;
+  else if (deck.value === "aphorisms") pool = aphorisms;
+  else pool = deck.value === "all" ? all : vocabulary[Number(deck.value)];
   const candidates = mode.value === "review" ? pool.filter(card => history(card).missed) : pool;
   queue = shuffle(candidates).sort((a, b) => Number(history(b).missed) - Number(history(a).missed)
     || history(a).score - history(b).score);
@@ -66,7 +68,8 @@ function distractors(card) {
   } else {
     const sameMeaning = candidate => candidate[1].split(",").some(part =>
       ru.split(",").some(meaning => norm(meaning) === norm(part)));
-    const candidates = shuffle(pool).concat(deck.value === "aphorisms" ? [] : shuffle(all));
+    const candidates = shuffle(pool);
+    if (deck.value !== "aphorisms" && deck.value !== "colloquium2") candidates.push(...shuffle(all));
     for (const candidate of candidates) {
       if (candidate[0] !== term && !sameMeaning(candidate) && !alternatives.includes(candidate[0])) {
         alternatives.push(candidate[0]);
@@ -233,7 +236,9 @@ const aphorismsOption = document.createElement("optgroup");
 aphorismsOption.label = "Фразы";
 aphorismsOption.append(new Option("Афоризмы · " + aphorisms.length, "aphorisms"));
 deck.append(aphorismsOption);
-deck.value = new URLSearchParams(location.search).has("aphorisms") ? "aphorisms" : "7";
+deck.add(new Option("Слова к коллоквиуму 2 · " + colloquium2.length, "colloquium2"));
+const section = new URLSearchParams(location.search);
+deck.value = section.has("colloquium2") ? "colloquium2" : section.has("aphorisms") ? "aphorisms" : "7";
 deck.addEventListener("change", () => start());
 mode.addEventListener("change", () => start());
 document.addEventListener("keydown", event => {
