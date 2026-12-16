@@ -46,11 +46,38 @@ function start(focus = true) {
   if (deck.value === "colloquium2") pool = colloquium2;
   else if (deck.value === "aphorisms") pool = aphorisms;
   else pool = deck.value === "all" ? all : vocabulary[Number(deck.value)];
+  const browsing = mode.value === "browse";
+  $("practice").hidden = browsing;
+  $("word-list").hidden = !browsing;
+  if (browsing) {
+    renderWordList();
+    return;
+  }
   const candidates = mode.value === "review" ? pool.filter(card => history(card).missed) : pool;
   queue = shuffle(candidates).sort((a, b) => Number(history(b).missed) - Number(history(a).missed)
     || history(a).score - history(b).score);
   turn = 0;
   next(focus);
+}
+
+function renderWordList() {
+  const search = norm($("word-search").value);
+  const matching = pool.filter(card => card.some(text => norm(text).includes(search)));
+  const entries = matching.map(([latin, russian]) => {
+    const row = document.createElement("div");
+    row.className = "word-entry";
+    const term = document.createElement("dt");
+    term.lang = "la";
+    term.textContent = latin;
+    const translation = document.createElement("dd");
+    translation.textContent = russian;
+    row.append(term, translation);
+    return row;
+  });
+  $("word-list-entries").replaceChildren(...entries);
+  $("word-list-count").textContent = matching.length
+    ? "Показано " + matching.length + " из " + pool.length
+    : "Ничего не найдено";
 }
 
 function distractors(card) {
@@ -239,9 +266,14 @@ deck.append(aphorismsOption);
 deck.add(new Option("Слова к коллоквиуму 2 · " + colloquium2.length, "colloquium2"));
 const section = new URLSearchParams(location.search);
 deck.value = section.has("colloquium2") ? "colloquium2" : section.has("aphorisms") ? "aphorisms" : "7";
-deck.addEventListener("change", () => start());
+deck.addEventListener("change", () => {
+  $("word-search").value = "";
+  start();
+});
+$("word-search").addEventListener("input", renderWordList);
 mode.addEventListener("change", () => start());
 document.addEventListener("keydown", event => {
+  if (mode.value === "browse") return;
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
       event.target.matches("input,select,textarea") || resolved || type !== "choice") return;
   if (/^[1-4]$/.test(event.key)) question.querySelectorAll("button")[Number(event.key) - 1]?.click();
