@@ -63,7 +63,8 @@ function start(focus = true) {
 function renderWordList() {
   const search = norm($("word-search").value);
   const matching = pool.filter(card => card.some(text => norm(text).includes(search)));
-  const entries = matching.map(([latin, russian]) => {
+  const entries = matching.map(card => {
+    const [latin, russian] = card;
     const row = document.createElement("div");
     row.className = "word-entry";
     const term = document.createElement("dt");
@@ -71,6 +72,16 @@ function renderWordList() {
     term.textContent = latin;
     const translation = document.createElement("dd");
     translation.textContent = russian;
+    const record = history(card);
+    const status = document.createElement("span");
+    status.className = "word-status";
+    status.dataset.status = record.missed ? "review" : record.score >= 2 ? "learned" : "unlearned";
+    status.textContent = {
+      review: "На повторении",
+      learned: "Выучено",
+      unlearned: "Не выучено"
+    }[status.dataset.status];
+    translation.append(document.createElement("br"), status);
     row.append(term, translation);
     return row;
   });
