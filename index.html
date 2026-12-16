@@ -21,6 +21,12 @@ article{padding:clamp(16px,4vw,34px);min-height:300px;box-shadow:0 15px 44px #00
 .colloquium-button{text-align:left;line-height:1.2;border:1px solid var(--edge);border-radius:12px;background:#15202a;padding:12px;color:var(--ink);text-decoration:none}.colloquium-button:hover{border-color:var(--mint)}
 .colloquium-button small{display:block;margin-top:4px;color:var(--muted);font-size:.72rem}
 .section-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.section-nav a{display:inline-block}
+.word-list{margin:16px 0}
+.word-list input{width:100%}
+.word-list dl{margin:12px 0 0}
+.word-entry{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--edge);overflow-wrap:anywhere}
+.word-entry dt{font-weight:650}.word-entry dd{margin:0;color:var(--muted)}
+@media(max-width:530px){.word-entry{grid-template-columns:1fr;gap:2px}}
 </style>
 <main>
 <header><div class="eyebrow">Медицинская латынь</div><h1>Тренажёр слов</h1><p>Запоминай перевод, словарную форму и род существительных.</p></header>
@@ -30,8 +36,15 @@ article{padding:clamp(16px,4vw,34px);min-height:300px;box-shadow:0 15px 44px #00
   <label>Словарь<select id="deck"></select></label>
   <a href="colloquium.html" class="colloquium-button">Коллоквиум 1<small>Пробный вариант</small></a>
 </div>
-<label>Режим<select id="mode"><option value="learn">Заучивание · смешанный режим</option><option value="choice">Выбор из четырёх</option><option value="write">Ввод латинской формы</option><option value="translate">Перевод на русский</option><option value="flash">Карточки</option><option value="review">Повторить ошибки</option></select></label>
+<label>Режим<select id="mode"><option value="learn">Заучивание · смешанный режим</option><option value="choice">Выбор из четырёх</option><option value="write">Ввод латинской формы</option><option value="translate">Перевод на русский</option><option value="flash">Карточки</option><option value="browse">Список слов</option><option value="review">Повторить ошибки</option></select></label>
 </div>
+<article id="word-list" class="word-list" aria-labelledby="word-list-title" hidden>
+  <h2 id="word-list-title">Список слов</h2>
+  <label>Поиск по латыни или переводу<input id="word-search" type="search" autocomplete="off"></label>
+  <p id="word-list-count" role="status"></p>
+  <dl id="word-list-entries"></dl>
+</article>
+<div id="practice">
 <div class="stats"><div class="stat"><strong id="total">0</strong>В словаре</div><div class="stat"><strong id="mastered">0</strong>Выучено</div><div class="stat"><strong id="mistakes">0</strong>На повторение</div></div>
 <div class="track" aria-hidden="true"><div class="bar" id="bar"></div></div>
 <article aria-label="Текущий вопрос">
@@ -42,7 +55,8 @@ article{padding:clamp(16px,4vw,34px);min-height:300px;box-shadow:0 15px 44px #00
   <summary>Разбор слова</summary>
   <div id="analysis-content"></div>
 </details>
+</div>
 <footer id="storage">Прогресс сохраняется в этом браузере. Долготу гласных при вводе можно опускать.</footer>
 </main>
-<script src="words.js?v=colloquium2"></script><script src="morphology.js?v=lm-x-xi"></script><script src="trainer.js?v=colloquium2"></script>
+<script src="words.js?v=colloquium2"></script><script src="morphology.js?v=lm-x-xi"></script><script src="trainer.js?v=word-list"></script>
 </html>
